@@ -1,0 +1,19 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'jokent2020@gmail.com' ||
+        request.auth.token.email == 'joe88412@gmail.com'
+      );
+    }
+
+    match /{allPaths=**} {
+      // 允許任何人讀取圖片（前端網頁需要讀取）
+      allow read: if true;
+      // 僅允許管理員上傳、修改或刪除圖片
+      allow write: if isAdmin();
+    }
+  }
+}

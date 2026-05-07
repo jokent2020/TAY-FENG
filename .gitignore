@@ -1,0 +1,7 @@
+node_modules
+.DS_Store
+dist
+.firebase
+*.log
+firebase_backup_data.json
+backup_firebase.js

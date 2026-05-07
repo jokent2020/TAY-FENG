@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "jokent2020@gmail.com" ||
+         request.auth.token.email == "joe88412@gmail.com");
+    }
+
+    // ===============================================================
+    // 太豐旅行社 - Public Collections (前端讀取)
+    // ===============================================================
+
+    // 諮詢表單：任何人可寫（前端送出），僅管理員可讀
+    match /consultations/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 行程：任何人可讀（前端展示），僅管理員可寫
+    match /tours/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 大陸奢華小團地區：任何人可讀，僅管理員可寫
+    match /mainland_regions/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /mainland_categories/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /mainland_tours/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 朝鮮情報最新消息：任何人可讀，僅管理員可寫
+    match /dprk_news/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 前端圖片管理：任何人可讀，僅管理員可寫
+    match /site_images/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 系統設定（如前端套用的圖片網址）：任何人可讀，僅管理員可寫
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 行程地區分類：任何人可讀，僅管理員可寫
+    match /tour_categories/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 系統操作記錄：僅管理員可讀寫
+    match /activity_logs/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ===============================================================
+    // Legacy Collections (保留既有規則)
+    // ===============================================================
+    match /drivers/{driverId} {
+      allow read, write: if isAdmin();
+    }
+    match /vehicles/{vehicleId} {
+      allow read, write: if isAdmin();
+    }
+    match /bookings/{bookingId} {
+      allow read, write: if isAdmin();
+    }
+    match /test/connection {
+      allow read: if isAuthenticated();
+    }
+  }
+}
