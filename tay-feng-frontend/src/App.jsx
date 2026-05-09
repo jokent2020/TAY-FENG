@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ShieldCheck, Compass, Lock, Menu, X, ArrowLeft, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
@@ -29,10 +30,21 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
-const App = () => {
+const AppContent = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState('home'); 
+  
+  // Get current page from path for legacy compatibility if needed
+  const currentPage = useMemo(() => {
+    const path = location.pathname;
+    if (path === '/about') return 'b2b';
+    if (path === '/overseas') return 'tours';
+    if (path === '/domestic') return 'mainland';
+    if (path === '/news') return 'dprk';
+    return 'home';
+  }, [location.pathname]);
   const [toursData, setToursData] = useState([]);
   const [categories, setCategories] = useState([]);
   const [mainlandToursData, setMainlandToursData] = useState([]);
@@ -215,7 +227,7 @@ const App = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setIsMenuOpen(false);
-  }, [currentPage]);
+  }, [location.pathname]);
 
   // (Removed static images object since it's now dynamically managed in state)
 
@@ -247,7 +259,7 @@ const App = () => {
         <div className="max-w-7xl mx-auto px-6 py-2 md:py-3 flex justify-between items-center">
           <div 
             className="flex items-center gap-3 cursor-pointer"
-            onClick={() => setCurrentPage('home')}
+            onClick={() => navigate('/')}
           >
             {homeSettings.brandLogo && (
               <img src={homeSettings.brandLogo} alt="Logo" className="w-7 h-7 rounded-sm object-cover" />
@@ -257,10 +269,10 @@ const App = () => {
             </div>
           </div>
           <div className="hidden md:flex items-center space-x-8 text-sm tracking-widest text-stone-500">
-            <button onClick={() => setCurrentPage('b2b')} className={`hover:text-stone-900 transition-colors ${currentPage === 'b2b' ? 'text-stone-900 font-medium' : ''}`}>集團介紹</button>
-            <button onClick={() => setCurrentPage('tours')} className={`hover:text-stone-900 transition-colors ${currentPage === 'tours' ? 'text-stone-900 font-medium' : ''}`}>國外旅遊</button>
-            <button onClick={() => setCurrentPage('mainland')} className={`hover:text-stone-900 transition-colors ${currentPage === 'mainland' ? 'text-stone-900 font-medium' : ''}`}>國內旅遊</button>
-            <button onClick={() => setCurrentPage('dprk')} className={`hover:text-stone-900 transition-colors ${currentPage === 'dprk' ? 'text-stone-900 font-medium' : ''}`}>朝鮮情報</button>
+            <Link to="/about" className={`hover:text-stone-900 transition-colors ${currentPage === 'b2b' ? 'text-stone-900 font-medium' : ''}`}>集團介紹</Link>
+            <Link to="/overseas" className={`hover:text-stone-900 transition-colors ${currentPage === 'tours' ? 'text-stone-900 font-medium' : ''}`}>國外旅遊</Link>
+            <Link to="/domestic" className={`hover:text-stone-900 transition-colors ${currentPage === 'mainland' ? 'text-stone-900 font-medium' : ''}`}>國內旅遊</Link>
+            <Link to="/news" className={`hover:text-stone-900 transition-colors ${currentPage === 'dprk' ? 'text-stone-900 font-medium' : ''}`}>朝鮮情報</Link>
           </div>
           <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-stone-600">
             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -269,10 +281,10 @@ const App = () => {
         
         {isMenuOpen && (
           <div className="md:hidden bg-[#FDFBF7] border-b border-stone-200 px-6 py-4 flex flex-col space-y-4 shadow-lg absolute w-full top-full left-0">
-             <button onClick={() => {setCurrentPage('b2b'); setIsMenuOpen(false);}} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">集團介紹</button>
-             <button onClick={() => {setCurrentPage('tours'); setIsMenuOpen(false);}} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">國外旅遊</button>
-             <button onClick={() => {setCurrentPage('mainland'); setIsMenuOpen(false);}} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">國內旅遊</button>
-             <button onClick={() => {setCurrentPage('dprk'); setIsMenuOpen(false);}} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">朝鮮情報</button>
+             <Link to="/about" onClick={() => setIsMenuOpen(false)} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">集團介紹</Link>
+             <Link to="/overseas" onClick={() => setIsMenuOpen(false)} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">國外旅遊</Link>
+             <Link to="/domestic" onClick={() => setIsMenuOpen(false)} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">國內旅遊</Link>
+             <Link to="/news" onClick={() => setIsMenuOpen(false)} className="text-left text-stone-600 tracking-widest py-2 border-b border-stone-100">朝鮮情報</Link>
           </div>
         )}
       </nav>
@@ -350,7 +362,7 @@ const App = () => {
       <PageBanner title="集團介紹" subtitle={b2bSettings.subtitle} image={images.fleet} />
       <div className="pt-20 px-6 max-w-7xl mx-auto">
         <div className="mb-12">
-          <button onClick={() => setCurrentPage('home')} className="flex items-center text-stone-400 hover:text-stone-900 transition-colors text-sm tracking-widest">
+          <button onClick={() => navigate('/')} className="flex items-center text-stone-400 hover:text-stone-900 transition-colors text-sm tracking-widest">
             <ArrowLeft size={16} className="mr-2"/> 返回大廳
           </button>
         </div>
@@ -393,7 +405,10 @@ const App = () => {
                         if (block.buttonLink && block.buttonLink.startsWith('http')) {
                           window.open(block.buttonLink, '_blank');
                         } else {
-                          setCurrentPage(block.buttonLink || 'home');
+                          navigate(block.buttonLink === 'b2b' ? '/about' : 
+                                  block.buttonLink === 'tours' ? '/overseas' : 
+                                  block.buttonLink === 'mainland' ? '/domestic' : 
+                                  block.buttonLink === 'dprk' ? '/news' : '/');
                         }
                       }} 
                       style={{
@@ -448,7 +463,7 @@ const App = () => {
 
     const openConsult = (tour) => {
       setSelectedTour(null);
-      setCurrentPage('home');
+      navigate('/'); // Go to home where the form is
       setTimeout(() => {
         const form = document.querySelector('#consultation-form');
         if (form) form.scrollIntoView({ behavior: 'smooth' });
@@ -715,7 +730,7 @@ const App = () => {
 
     const openConsult = (tour) => {
       setSelectedTour(null);
-      setCurrentPage('home'); // Go to home where the form is
+      navigate('/'); // Go to home where the form is
       setTimeout(() => {
         const form = document.querySelector('#consultation-form');
         if (form) form.scrollIntoView({ behavior: 'smooth' });
@@ -1112,7 +1127,10 @@ const App = () => {
           </p>
           <div style={{ transform: `scale(${(homeSettings.specButtonScale ?? 100) / 100})`, transformOrigin: 'center' }}>
             <button 
-              onClick={() => setCurrentPage(homeSettings.specLink)} 
+              onClick={() => navigate(homeSettings.specLink === 'tours' ? '/overseas' : 
+                                     homeSettings.specLink === 'b2b' ? '/about' : 
+                                     homeSettings.specLink === 'mainland' ? '/domestic' : 
+                                     homeSettings.specLink === 'dprk' ? '/news' : '/')} 
               style={{
                 paddingLeft: `${homeSettings.specButtonPadX ?? 32}px`,
                 paddingRight: `${homeSettings.specButtonPadX ?? 32}px`,
@@ -1140,7 +1158,10 @@ const App = () => {
             {homeSettings.sections.map((sec, idx) => (
               <div 
                 key={sec.id} 
-                onClick={() => setCurrentPage(sec.link)}
+                onClick={() => navigate(sec.link === 'b2b' ? '/about' : 
+                                       sec.link === 'tours' ? '/overseas' : 
+                                       sec.link === 'mainland' ? '/domestic' : 
+                                       sec.link === 'dprk' ? '/news' : '/')}
                 className="group relative h-[400px] cursor-pointer overflow-hidden shadow-2xl bg-stone-100 flex items-center justify-center transition-all duration-700"
               >
                 {/* 背景圖片：優先使用設定檔的圖，若無則按 ID 使用預設圖 */}
@@ -1216,11 +1237,15 @@ const App = () => {
       <div className="min-h-screen bg-[#FDFBF7] font-sans text-stone-900 selection:bg-stone-200 selection:text-stone-900">
         <Navigation />
         <main>
-          {currentPage === 'home' && <HomePage />}
-          {currentPage === 'tours' && <ToursPage />}
-          {currentPage === 'b2b' && <B2BPage />}
-          {currentPage === 'mainland' && <MainlandPage />}
-          {currentPage === 'dprk' && <DPRKPage />}
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<B2BPage />} />
+            <Route path="/overseas" element={<ToursPage />} />
+            <Route path="/domestic" element={<MainlandPage />} />
+            <Route path="/news" element={<DPRKPage />} />
+            {/* 捕獲所有其他路徑並導向首頁 */}
+            <Route path="*" element={<HomePage />} />
+          </Routes>
         </main>
         
         <footer className="bg-stone-900 text-stone-400 py-12 text-center text-xs tracking-widest">
@@ -1237,5 +1262,11 @@ const App = () => {
     return null;
   }
 };
+
+const App = () => (
+  <BrowserRouter>
+    <AppContent />
+  </BrowserRouter>
+);
 
 export default App;
